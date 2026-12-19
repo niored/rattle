@@ -1,4 +1,8 @@
-# archie_rules: rules engine and shared contracts (M1)
+# archie_rules (Python): reference oracle for the Rust engine
+
+This is the first M1 implementation, kept as the test oracle: the production
+engine is the Rust crate in `../engine/`, and `parity.py` checks the two agree.
+Do not build service code on this package.
 
 The frozen Archie morning 0DTE rules from nio's handoff, as pure functions.
 Nothing here reads the clock, the network, randomness, the environment or files
@@ -6,7 +10,7 @@ Nothing here reads the clock, the network, randomness, the environment or files
 Python 3.12+, standard library only.
 
 ```sh
-cd apps/archie/rules
+cd apps/archie/oracle-py
 python3 -m unittest discover -s tests -t .    # run the tests
 python3 -m archie_rules.schema                # regenerate schemas/*.schema.json
 ```
@@ -58,11 +62,15 @@ not "no trade that day").
 
 ## Independent verification
 
-`../verify/` holds a second, independently written test suite from the
+`verify/` holds a second, independently written test suite from the
 handoff text alone:
 
 ```sh
-cd apps/archie && PYTHONPATH=rules python3 -m unittest discover -s verify -t .
+cd apps/archie/oracle-py && PYTHONPATH=. python3 -m unittest discover -s verify -t .
+
+# parity with the Rust engine (300 seeded sessions)
+cargo build --release --manifest-path ../engine/Cargo.toml
+python3 parity.py ../engine/target/release/archie-decide 300
 ```
 
 ## Not in M1
