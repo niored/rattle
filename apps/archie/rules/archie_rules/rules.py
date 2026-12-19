@@ -187,8 +187,10 @@ def candle_in_direction(candle: Candle, direction: Bias, previous: Optional[Cand
 # News blackout
 
 
-def in_news_blackout(at: datetime, events: Iterable[CalendarEvent]) -> bool:
-    return any(e.high_impact and abs(at - e.at) <= BLACKOUT for e in events)
+def in_news_blackout(at: datetime, events: Iterable[CalendarEvent], settings: Settings = PLACEHOLDERS) -> bool:
+    if settings.blackout_edge == "inclusive":
+        return any(e.high_impact and abs(at - e.at) <= BLACKOUT for e in events)
+    return any(e.high_impact and abs(at - e.at) < BLACKOUT for e in events)
 
 
 def after_fomc_cutoff(at: datetime, events: Iterable[CalendarEvent]) -> bool:
@@ -301,7 +303,7 @@ def decide(
             reason = Reason.MIXED_BIAS
         elif not candle_in_direction(candle, day_bias, previous, settings):
             reason = Reason.CANDLE_AGAINST_BIAS
-        elif in_news_blackout(at, inputs.calendar):
+        elif in_news_blackout(at, inputs.calendar, settings):
             reason = Reason.NEWS_BLACKOUT
         elif after_fomc_cutoff(at, inputs.calendar):
             reason = Reason.FOMC_CUTOFF

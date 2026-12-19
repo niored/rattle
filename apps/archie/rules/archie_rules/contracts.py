@@ -235,8 +235,7 @@ class Signal:
 
 @dataclass(frozen=True)
 class ProposalLeg:
-    occ_symbol: str
-    tradingview_symbol: str
+    symbol: str  # OCC/Schwab form, e.g. 'SPY   261215C00702000'
     side: Side
     open_close: OpenClose
     quantity: int
@@ -269,7 +268,6 @@ class Proposal:
     quote: OptionQuote
     protective_stop: Optional[ProtectiveStop]
     c1_plan: Optional[C1Plan]
-    tradingview_url: str
 
 
 # ---------------------------------------------------------------------------
@@ -288,11 +286,13 @@ class OrderEvent:
 
 @dataclass(frozen=True)
 class Order:
-    """One order sent to (or preflighted with) the broker.
+    """One order previewed with, or sent to, the broker (Schwab Trader API).
 
-    ``order_id`` is the client-generated UUID that Public uses to de-duplicate:
-    a timed-out request is re-sent with the same id, never a new one. An order
-    with no approval from nio cannot be built.
+    ``order_id`` is Archie's own id. ``broker_order_id`` is Schwab's, read from
+    the Location header of the placement reply; an order that fills instantly
+    may come back without one, and is then found by listing today's orders,
+    never by sending it again. PREFLIGHT means Schwab's previewOrder call only.
+    An order with no approval from nio cannot be built.
     """
 
     order_id: str
@@ -307,6 +307,7 @@ class Order:
     limit: Decimal
     stop: Optional[Decimal]
     tif: str = "DAY"
+    broker_order_id: Optional[str] = None
     events: tuple[OrderEvent, ...] = ()
 
     def __post_init__(self) -> None:

@@ -94,6 +94,17 @@ def premium_mark(quote: OptionQuote, settings: Settings = PLACEHOLDERS) -> Optio
     return quote.last
 
 
+def exit_limit(quote: OptionQuote, settings: Settings = PLACEHOLDERS) -> Decimal:
+    """Limit price for the C1 sale and the runner exit (Q6)."""
+    if settings.exit_limit_price == "mid":
+        value = (quote.bid + quote.ask) / 2
+    elif settings.exit_limit_price == "last" and quote.last is not None:
+        value = quote.last
+    else:
+        value = quote.bid
+    return ticket_price(value, settings)
+
+
 def protective_stop(entry_premium: Decimal, settings: Settings = PLACEHOLDERS) -> tuple[Decimal, Decimal]:
     """(stop, limit) for the SELL STOP-LIMIT: 50% and 45% of entry."""
     return (
@@ -160,7 +171,7 @@ def step(
         premium_hit = mark is not None and mark >= state.entry_premium * (1 + C1_PREMIUM_GAIN)
         if wall_hit or premium_hit:
             reason = "WALL" if wall_hit else "PREMIUM_40"
-            sell_at = ticket_price(mark, settings) if mark is not None else tick.quote.bid
+            sell_at = exit_limit(tick.quote, settings)
             instructions += [
                 Instruction(at, ProposalKind.C1_SELL, Action.CANCEL, CONTRACTS_PER_TICKER, OrderType.STOP_LIMIT,
                             limit=limit, stop=stop, note="cancel the 2-lot stop"),
@@ -174,7 +185,7 @@ def step(
     # Runner: held to the close; exit ticket at the runner exit time (Q11).
     if to_et(at).time() >= settings.runner_exit_time and state.open_quantity > 0:
         qty = state.open_quantity
-        sell_at = ticket_price(mark, settings) if mark is not None else tick.quote.bid
+        sell_at = exit_limit(tick.quote, settings)
         instructions += [
             Instruction(at, ProposalKind.RUNNER_EXIT, Action.CANCEL, qty, OrderType.STOP_LIMIT, limit=limit,
                         stop=stop, note="cancel the resting stop"),

@@ -8,7 +8,7 @@ from archie_rules.contracts import (
     Bar, OpenClose, Order, OrderMode, OrderType, OvernightDirection, ProposalKind, Right, Side,
 )
 from archie_rules.overnight import overnight_signal
-from archie_rules.proposal import entry_proposals, occ_symbol, tradingview_symbol
+from archie_rules.proposal import entry_proposals, occ_symbol
 from archie_rules.contracts import OptionQuote
 from archie_rules.rules import decide, entry
 from tests.helpers import DAY, D, et, flat, minutes_until, session
@@ -31,11 +31,11 @@ class Overnight(unittest.TestCase):
 
 
 class Proposals(unittest.TestCase):
-    """Handoff: 'Each alert carries a TradingView link that opens the exact contract
-    (symbol format OPRA:SPY261215C702.0)'."""
+    """Handoff order tickets; contracts named in the OCC form Schwab uses (TradingView
+    links dropped by nio on 2026-12-19)."""
 
     def test_symbol_formats(self):
-        self.assertEqual(tradingview_symbol("SPY", DAY, Right.CALL, D(702)), "OPRA:SPY261215C702.0")
+        self.assertEqual(occ_symbol("QQQ", DAY, Right.PUT, D("513")), "QQQ   261215P00513000")
         self.assertEqual(occ_symbol("SPY", DAY, Right.CALL, D(702)), "SPY   261215C00702000")
 
     def test_entry_proposals_buy_2_at_the_ask_with_stop(self):
@@ -55,7 +55,7 @@ class Proposals(unittest.TestCase):
         self.assertEqual((spy_p.protective_stop.stop, spy_p.protective_stop.limit), (D("1.01"), D("0.91")))
         self.assertEqual(spy_p.c1_plan.premium_target, D("2.83"))
         self.assertEqual(spy_p.c1_plan.wall_price, D(705))
-        self.assertIn("OPRA%3ASPY261215C701.0", spy_p.tradingview_url)
+        self.assertEqual(leg.symbol, "SPY   261215C00701000")
         self.assertIsNone(props[1].c1_plan.wall_price)
 
     def test_no_entry_signal_has_no_proposal(self):

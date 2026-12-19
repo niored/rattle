@@ -8,6 +8,8 @@ Milestone 0 plan ("Archie production build: Milestone 0"); nio's handoff
 | Folder | Milestone | What |
 | --- | --- | --- |
 | `rules/` | M1 | The frozen morning 0DTE rules and the shared contracts, as pure Python |
+| `verify/` | M1 | Independent test vectors written from the handoff alone |
 
 The rest of the service (data, plan entry, journal, Approve tap, broker
-adapter, hosting with nio's live switch) arrives in M2 to M8.
+adapter for the Schwab Trader API, hosting with nio's live switch) arrives in
+M2 to M8.

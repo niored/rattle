@@ -22,6 +22,8 @@ QUESTIONS: dict[str, tuple[str, str]] = {
     "ticket_price_rounding": ("Q6", "How stop and limit prices round to the $0.01 tick"),
     "wall_reference": ("Q7", "Which gamma values count toward 'the largest value within 2%'"),
     "wall_trigger": ("Q7", "When the underlying has reached the C1 wall"),
+    "exit_limit_price": ("Q6", "Limit price on the C1 sale and the runner exit tickets"),
+    "blackout_edge": ("Q12", "Whether a release exactly 15 minutes away blocks entry"),
     "runner_exit_time": ("Q11", "When the runner's exit ticket goes out before expiry"),
     "overnight_rr_unchanged": ("Q15", "Overnight direction when SVX9 <= SVX30 and the risk reversal is unchanged"),
 }
@@ -43,6 +45,10 @@ class Settings:
     premium_basis: str = "bid"
     # Q6. Python decimal rounding mode name used for ticket prices.
     ticket_price_rounding: str = "ROUND_HALF_UP"
+    # Q6. "bid", "mid" or "last": limit on the C1 SELL 1 LIMIT and runner exit.
+    exit_limit_price: str = "bid"
+    # Q12. "inclusive": a release exactly 15 minutes away still blocks entry.
+    blackout_edge: str = "inclusive"
     # Q7. "positive_only": the 2% reference is the largest positive value.
     #     "absolute": the largest absolute value, positive or negative.
     wall_reference: str = "positive_only"
@@ -66,6 +72,8 @@ class Settings:
             "strike_rounding": {"ROUND_HALF_UP", "ROUND_HALF_DOWN", "ROUND_HALF_EVEN"},
             "premium_basis": {"bid", "mid", "last"},
             "ticket_price_rounding": {"ROUND_HALF_UP", "ROUND_HALF_DOWN", "ROUND_HALF_EVEN", "ROUND_DOWN", "ROUND_UP"},
+            "exit_limit_price": {"bid", "mid", "last"},
+            "blackout_edge": {"inclusive", "exclusive"},
             "wall_reference": {"positive_only", "absolute"},
             "wall_trigger": {"touch"},
             "overnight_rr_unchanged": {"LONG", "SHORT", "NO_POSITION"},

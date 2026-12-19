@@ -106,6 +106,11 @@ class NewsBlackout(unittest.TestCase):
             self.assertIs(s[et(hh, mm)].reason, Reason.NEWS_BLACKOUT)
         self.assertIs(s[et(10, 3)].decision, Decision.ENTER)
 
+    def test_exclusive_edge_setting_lets_the_15_minute_candle_through(self):
+        cal = [CalendarEvent(et(9, 45), "CPI", high_impact=True)]
+        sigs = decide(session(rising(701), flat(601, N), flat(19, N), calendar=cal), Settings(blackout_edge="exclusive"))
+        self.assertEqual(entry(sigs).evaluated_at, et(10, 0))
+
     def test_low_impact_release_does_not_block(self):
         cal = [CalendarEvent(et(9, 33), "Minor", high_impact=False)]
         self.assertEqual(entry(decide(session(rising(701), flat(601, N), flat(19, N), calendar=cal))).evaluated_at,

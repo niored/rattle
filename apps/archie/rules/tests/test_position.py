@@ -105,6 +105,12 @@ class Stop(unittest.TestCase):
         state, _ = step(state, tick(9, 40, 699, "1.00"))
         self.assertEqual(step(state, tick(9, 41, 710, "5.00")), (state, ()))
 
+    def test_exit_limit_price_setting(self):
+        from archie_rules.settings import Settings
+        state, _ = opened()
+        _, out = step(state, tick(9, 40, 702, "2.80", "2.90"), Settings(exit_limit_price="mid"))
+        self.assertEqual(out[1].limit, D("2.85"))
+
     def test_premium_basis_setting(self):
         from archie_rules.settings import Settings
         state, _ = opened()

@@ -17,6 +17,7 @@
     "limit",
     "stop",
     "tif",
+    "broker_order_id",
     "events"
   ],
   "properties": {
@@ -80,6 +81,16 @@
     },
     "tif": {
       "type": "string"
+    },
+    "broker_order_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
     },
     "events": {
       "type": "array",

@@ -12,8 +12,7 @@
     "legs",
     "quote",
     "protective_stop",
-    "c1_plan",
-    "tradingview_url"
+    "c1_plan"
   ],
   "properties": {
     "proposal_id": {
@@ -62,9 +61,6 @@
           "type": "null"
         }
       ]
-    },
-    "tradingview_url": {
-      "type": "string"
     }
   },
   "$defs": {
@@ -148,8 +144,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "occ_symbol",
-        "tradingview_symbol",
+        "symbol",
         "side",
         "open_close",
         "quantity",
@@ -158,10 +153,7 @@
         "stop"
       ],
       "properties": {
-        "occ_symbol": {
-          "type": "string"
-        },
-        "tradingview_symbol": {
+        "symbol": {
           "type": "string"
         },
         "side": {
