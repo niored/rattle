@@ -1,0 +1,35 @@
+"""Overnight stock leg (paper only).
+
+Handoff: decided at 15:25 ET separately for SPY and QQQ: if SVX9 (adjusted
+9-day IV) > SVX30 -> LONG; otherwise SHORT if the 30-day 25-delta risk
+reversal rose vs the prior close, LONG if it fell. Paper size 100 + 100 shares
+(also tracked at 25 + 25); exit 10:00 ET next session.
+"""
+
+from __future__ import annotations
+
+from datetime import time
+from decimal import Decimal
+
+from .contracts import OvernightDirection
+from .settings import PLACEHOLDERS, Settings
+
+DECIDED_AT = time(15, 25)
+EXIT_AT = time(10, 0)
+PAPER_SHARES = (100, 25)
+
+
+def overnight_signal(
+    svx9: Decimal,
+    svx30: Decimal,
+    rr25_today: Decimal,
+    rr25_prior_close: Decimal,
+    settings: Settings = PLACEHOLDERS,
+) -> OvernightDirection:
+    if svx9 > svx30:
+        return OvernightDirection.LONG
+    if rr25_today > rr25_prior_close:
+        return OvernightDirection.SHORT
+    if rr25_today < rr25_prior_close:
+        return OvernightDirection.LONG
+    return OvernightDirection(settings.overnight_rr_unchanged)

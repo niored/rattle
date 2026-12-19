@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archie.local/schemas/signal.schema.json",
+  "title": "Signal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "signal_id",
+    "rules_version",
+    "inputs_digest",
+    "session_date",
+    "evaluated_at",
+    "window",
+    "bias",
+    "vix",
+    "vix_pivot",
+    "spy_last",
+    "spy_prior_close",
+    "qqq_last",
+    "qqq_prior_close",
+    "candle",
+    "decision",
+    "reason",
+    "legs",
+    "settings"
+  ],
+  "properties": {
+    "signal_id": {
+      "type": "string"
+    },
+    "rules_version": {
+      "type": "string"
+    },
+    "inputs_digest": {
+      "type": "string"
+    },
+    "session_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "evaluated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "window": {
+      "type": "string",
+      "enum": [
+        "W1",
+        "W2",
+        "W3",
+        "W4",
+        "LATE_CHECK"
+      ]
+    },
+    "bias": {
+      "type": "string",
+      "enum": [
+        "BULLISH",
+        "BEARISH",
+        "MIXED"
+      ]
+    },
+    "vix": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "vix_pivot": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "spy_last": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "spy_prior_close": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "qqq_last": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "qqq_prior_close": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "candle": {
+      "$ref": "#/$defs/Candle"
+    },
+    "decision": {
+      "type": "string",
+      "enum": [
+        "ENTER",
+        "NO_ENTRY"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "enum": [
+        "NONE",
+        "PLAN_MISSING",
+        "PLAN_STALE",
+        "MISSING_DATA",
+        "ALREADY_TRADED",
+        "MIXED_BIAS",
+        "CANDLE_AGAINST_BIAS",
+        "NEWS_BLACKOUT",
+        "FOMC_CUTOFF"
+      ]
+    },
+    "legs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/Leg"
+      }
+    },
+    "settings": {
+      "type": "object"
+    }
+  },
+  "$defs": {
+    "Candle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "open",
+        "high",
+        "low",
+        "close"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "open": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "high": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "low": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "close": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        }
+      }
+    },
+    "Leg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ticker",
+        "underlying_price",
+        "strike",
+        "right",
+        "expiry"
+      ],
+      "properties": {
+        "ticker": {
+          "type": "string"
+        },
+        "underlying_price": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "strike": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "right": {
+          "type": "string",
+          "enum": [
+            "C",
+            "P"
+          ]
+        },
+        "expiry": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    }
+  }
+}

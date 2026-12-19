@@ -1,0 +1,231 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archie.local/schemas/proposal.schema.json",
+  "title": "Proposal",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "proposal_id",
+    "signal_id",
+    "kind",
+    "ticker",
+    "legs",
+    "quote",
+    "protective_stop",
+    "c1_plan",
+    "tradingview_url"
+  ],
+  "properties": {
+    "proposal_id": {
+      "type": "string"
+    },
+    "signal_id": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string",
+      "enum": [
+        "ENTRY",
+        "C1_SELL",
+        "RUNNER_EXIT",
+        "STOP_EXIT"
+      ]
+    },
+    "ticker": {
+      "type": "string"
+    },
+    "legs": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ProposalLeg"
+      }
+    },
+    "quote": {
+      "$ref": "#/$defs/OptionQuote"
+    },
+    "protective_stop": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProtectiveStop"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "c1_plan": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/C1Plan"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tradingview_url": {
+      "type": "string"
+    }
+  },
+  "$defs": {
+    "C1Plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_price",
+        "gamma_snapshot_at",
+        "premium_target"
+      ],
+      "properties": {
+        "wall_price": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "gamma_snapshot_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date-time"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "premium_target": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        }
+      }
+    },
+    "OptionQuote": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "contract",
+        "bid",
+        "ask",
+        "at",
+        "last"
+      ],
+      "properties": {
+        "contract": {
+          "type": "string"
+        },
+        "bid": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "ask": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ProposalLeg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "occ_symbol",
+        "tradingview_symbol",
+        "side",
+        "open_close",
+        "quantity",
+        "order_type",
+        "limit",
+        "stop"
+      ],
+      "properties": {
+        "occ_symbol": {
+          "type": "string"
+        },
+        "tradingview_symbol": {
+          "type": "string"
+        },
+        "side": {
+          "type": "string",
+          "enum": [
+            "BUY",
+            "SELL"
+          ]
+        },
+        "open_close": {
+          "type": "string",
+          "enum": [
+            "OPEN",
+            "CLOSE"
+          ]
+        },
+        "quantity": {
+          "type": "integer"
+        },
+        "order_type": {
+          "type": "string",
+          "enum": [
+            "LIMIT",
+            "STOP_LIMIT"
+          ]
+        },
+        "limit": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^-?\\d+(\\.\\d+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "ProtectiveStop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity",
+        "stop",
+        "limit"
+      ],
+      "properties": {
+        "quantity": {
+          "type": "integer"
+        },
+        "stop": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        "limit": {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        }
+      }
+    }
+  }
+}

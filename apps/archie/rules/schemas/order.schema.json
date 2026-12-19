@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://archie.local/schemas/order.schema.json",
+  "title": "Order",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "order_id",
+    "proposal_id",
+    "approval_id",
+    "mode",
+    "symbol",
+    "side",
+    "open_close",
+    "quantity",
+    "order_type",
+    "limit",
+    "stop",
+    "tif",
+    "events"
+  ],
+  "properties": {
+    "order_id": {
+      "type": "string"
+    },
+    "proposal_id": {
+      "type": "string"
+    },
+    "approval_id": {
+      "type": "string"
+    },
+    "mode": {
+      "type": "string",
+      "enum": [
+        "PREFLIGHT",
+        "LIVE"
+      ]
+    },
+    "symbol": {
+      "type": "string"
+    },
+    "side": {
+      "type": "string",
+      "enum": [
+        "BUY",
+        "SELL"
+      ]
+    },
+    "open_close": {
+      "type": "string",
+      "enum": [
+        "OPEN",
+        "CLOSE"
+      ]
+    },
+    "quantity": {
+      "type": "integer"
+    },
+    "order_type": {
+      "type": "string",
+      "enum": [
+        "LIMIT",
+        "STOP_LIMIT"
+      ]
+    },
+    "limit": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    },
+    "stop": {
+      "anyOf": [
+        {
+          "type": "string",
+          "pattern": "^-?\\d+(\\.\\d+)?$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "tif": {
+      "type": "string"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/OrderEvent"
+      }
+    }
+  },
+  "$defs": {
+    "OrderEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "at",
+        "broker_reply"
+      ],
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "CREATED",
+            "PREFLIGHT_OK",
+            "PREFLIGHT_REJECTED",
+            "SUBMITTED",
+            "ACKNOWLEDGED",
+            "PARTIAL_FILL",
+            "FILLED",
+            "CANCELLED",
+            "REJECTED"
+          ]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "broker_reply": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}
